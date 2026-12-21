@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: distrito3d_movil_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PGUSER:-distrito3d_user}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-distrito3d_demo_pass}
+      POSTGRES_DB: ${PGDATABASE:-distrito3d_movil}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - distrito3d_pgdata:/var/lib/postgresql/data
+      - ./backend/sql/schema_postgres.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./backend/sql/seed_postgres.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-distrito3d_user} -d ${PGDATABASE:-distrito3d_movil}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Opcional: levanta también el backend Node.js conectado a PostgreSQL con:
+  #   docker compose --profile full up --build
+  backend:
+    profiles: ["full"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: distrito3d_movil_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      DB_CLIENT: postgres
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${PGUSER:-distrito3d_user}
+      PGPASSWORD: ${PGPASSWORD:-distrito3d_demo_pass}
+      PGDATABASE: ${PGDATABASE:-distrito3d_movil}
+      JWT_SECRET: ${JWT_SECRET:-cambiar_este_secreto_en_env_local}
+      AUTO_MIGRATE: "true"
+    ports:
+      - "3000:3000"
+
+volumes:
+  distrito3d_pgdata:

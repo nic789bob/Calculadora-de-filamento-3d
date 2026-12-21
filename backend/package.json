@@ -1,0 +1,35 @@
+{
+  "name": "distrito3d-movil-backend",
+  "version": "1.0.0",
+  "description": "API REST para Distrito 3D Móvil — Calculadora de filamento, cotizaciones y órdenes 3D (compatible con SQLite compartido PC y PostgreSQL).",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "distrito3d",
+    "flutter",
+    "express",
+    "rest-api",
+    "postgresql",
+    "sqlite",
+    "3d-printing"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3"
+  }
+}
